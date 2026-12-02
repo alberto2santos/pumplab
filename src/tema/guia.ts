@@ -1,4 +1,9 @@
+import { inject } from '@vercel/analytics';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { aplicarTema, CHAVE_TEMA, EVENTO_TEMA, obterTemaAtual, obterTemaPreferido } from './tema';
+
+inject();
+injectSpeedInsights();
 
 const botao = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 if (!botao) throw new Error('Controle de tema do guia não encontrado.');

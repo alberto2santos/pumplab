@@ -113,3 +113,41 @@ test('o guia técnico mantém leitura acessível sem React', async ({ page }) =>
   }));
   expect(detalhes, JSON.stringify(detalhes, null, 2)).toEqual([]);
 });
+
+test('Analytics e Speed Insights iniciam uma vez por página sem erros no navegador', async ({ page }) => {
+  const erros: string[] = [];
+  page.on('console', (mensagem) => {
+    if (mensagem.type() === 'error') erros.push(mensagem.text());
+  });
+  page.on('pageerror', (erro) => erros.push(erro.message));
+  await page.route('**/_vercel/insights/script.js', (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: 'window.va = function () {};',
+    }),
+  );
+  await page.route('**/_vercel/speed-insights/script.js', (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: 'window.si = function () {};',
+    }),
+  );
+
+  const respostaSupervisorio = await page.goto('/');
+  expect(respostaSupervisorio?.status()).toBe(200);
+  await expect(page.getByRole('img', { name: /^Diagrama de processo/ })).toBeVisible();
+  const analyticsSupervisorio = page.locator('head script[data-sdkn="@vercel/analytics/react"]');
+  const speedInsightsSupervisorio = page.locator('head script[data-sdkn="@vercel/speed-insights/react"]');
+  await expect(analyticsSupervisorio).toHaveCount(1);
+  await expect(speedInsightsSupervisorio).toHaveCount(1);
+
+  const respostaGuia = await page.goto('/guia');
+  expect(respostaGuia?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia do PumpLab' })).toBeVisible();
+  await expect(page.locator('#raiz')).toHaveCount(0);
+  await expect(page.locator('head script[data-sdkn="@vercel/analytics"]')).toHaveCount(1);
+  await expect(page.locator('head script[data-sdkn="@vercel/speed-insights"]')).toHaveCount(1);
+  expect(erros).toEqual([]);
+});

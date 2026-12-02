@@ -1,245 +1,118 @@
-# PumpLab
+# PumpLab — Industrial Pumping Station Simulator
 
-### A bancada interativa para explorar uma estação de bombeamento
+Simulador didático de uma estação de bombeamento industrial, com supervisório interativo, instrumentação, simulação de falhas e diagnóstico.
 
-O PumpLab transforma a operação da estação fictícia EB-01 em uma experiência didática no navegador. Acompanhe um P&ID vivo, opere a P-101 (principal) e a P-102 (reserva), injete falhas graduais e conecte sintomas a alarmes, diagnósticos e ordens de serviço.
+[Demonstração](https://pumplab-roan.vercel.app/) · [Guia técnico](https://pumplab-roan.vercel.app/guia.html) · [Repositório](https://github.com/alberto2santos/pumplab)
 
-**Observe o processo. Entenda a falha. Pratique a decisão.**
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/learn) [![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/) [![Zustand 5](https://img.shields.io/badge/Zustand-5-443E38)](https://zustand.docs.pmnd.rs/)
 
-`React` · `TypeScript` · `Vite` · `Zustand` · `Vitest` · `Playwright` · `jsPDF`
+## Supervisório
 
-> **Importante — simulador didático.** As equações e leituras são ilustrativas. O PumpLab não é um gêmeo digital validado, não representa uma instalação ou fabricante específico e não deve ser usado para cálculo, dimensionamento ou operação industrial real.
+![Supervisório PumpLab em tema claro, com P&ID, bombas, instrumentos e painéis operacionais](docs/capturas-ajustes-ui/depois/claro/1920x1080.png)
 
-## O que você pode explorar
+## Sobre o PumpLab
 
-- **Operação visual:** diagrama P&ID interativo, instrumentos e comandos conectados ao mesmo estado de simulação.
-- **Duas bombas:** P-101 principal e P-102 reserva, modos manual e automático, intertravamentos e transferência condicionada.
-- **Sete falhas graduais:** cavitação, filtro obstruído, operação a seco, desgaste de rolamento, vazamento, sobrecarga do motor e desalinhamento; falhas locais e compartilhadas podem ser combinadas.
-- **Proteção e resposta:** desarme térmico, desaceleração do rotor, bloqueio de partida e reset manual sob condições explícitas.
-- **Instrumentação e diagnóstico:** tendências de dez tags, alarmes reconhecíveis, histórico da sessão e regras explicáveis — sem diagnóstico por IA.
-- **Manutenção simulada:** abertura de ordens a partir de alarmes ou diagnósticos e acompanhamento até a conclusão.
-- **Relatório operacional:** PDF gerado localmente com leituras, tendências, alarmes, diagnósticos, ordens e eventos.
-- **Desafio do Técnico:** casos guiados com evidências e dicas, isolados da estação em operação.
-- **Guia do simulador:** conteúdo técnico em uma página editorial independente, acessível sem depender do React.
-- **Tema claro e escuro:** escolha manual compartilhada entre supervisório e guia, ou preferência automática do sistema.
+O PumpLab apresenta a estação fictícia EB-01 como uma experiência interativa no navegador. O usuário acompanha o circuito hidráulico em um P&ID, observa variáveis do processo e explora como comandos e falhas afetam o comportamento simulado.
 
-## Experimente localmente
+## Principais funcionalidades
 
-**Requisitos:** Node.js `^22.12.0`, `^24.0.0` ou `^26.0.0` e npm. Recomendamos Node 24 ou 26 LTS ([ciclo oficial de releases](https://nodejs.org/en/about/previous-releases)).
+- **Duas bombas centrífugas:** P-101 principal e P-102 reserva, com modos manual e automático, intertravamentos e transferência condicionada.
+- **Instrumentação do processo:** vazão FT-120, pressões PT-110 e PT-120, nível LT-100, posição da válvula FCV-120 e leituras de corrente, temperatura e vibração das bombas.
+- **Falhas simuladas:** cavitação, filtro obstruído, operação a seco, desgaste de rolamento, vazamento, sobrecarga do motor e desalinhamento. Falhas locais e compartilhadas podem ser combinadas.
+- **Tendências e alarmes:** acompanhamento de variáveis, alarmes ativos e histórico de eventos da sessão.
+- **Diagnóstico baseado em regras:** hipóteses explicáveis, sintomas e verificações sugeridas; não é diagnóstico por inteligência artificial nem confirmação de causa-raiz.
+- **Ordens de serviço:** criação a partir dos alarmes ou diagnósticos e acompanhamento do fluxo de manutenção simulado.
+- **Relatório PDF:** reúne informações operacionais e é gerado localmente quando solicitado.
+- **Desafio do Técnico:** casos guiados com evidências e dicas, sem interferir na simulação em andamento.
+- **Temas claro e escuro:** disponíveis no supervisório e no guia técnico.
 
-```powershell
+## Galeria
+
+### Supervisório em tema escuro
+
+![Supervisório PumpLab em tema escuro](docs/capturas-ajustes-ui/depois/escuro/1366x768.png)
+
+### Supervisório em dispositivo móvel
+
+![Versão móvel do supervisório PumpLab](docs/capturas-ajustes-ui/depois/claro/390x844.png)
+
+### Guia técnico independente
+
+![Guia técnico do PumpLab em tema claro](docs/capturas-tema/depois/guia/claro/1366x768.png)
+
+## Tecnologias
+
+- **React 19** e **TypeScript 6** para a interface e a tipagem estática.
+- **Vite 8** e **Tailwind CSS 4** para desenvolvimento, build e estilos.
+- **Zustand 5** para o estado compartilhado da aplicação.
+- **Vitest 5** para testes do motor e das regras de domínio.
+- **Playwright** e **axe-core** para fluxos de ponta a ponta, responsividade e verificações automatizadas de acessibilidade.
+- **jsPDF** para a geração do relatório operacional.
+
+## Arquitetura
+
+O projeto é uma aplicação multipágina construída pelo Vite:
+
+- `index.html` inicializa a aplicação React pelo ponto de entrada `src/main.tsx`.
+- `guia.html` carrega `src/tema/guia.ts` como JavaScript independente, sem inicializar React.
+- `src/motor/` contém o motor de simulação em TypeScript, separado da interface e do DOM.
+- `src/store/simulacaoStore.ts` conecta o estado operacional às telas, tendências, alarmes, eventos e ordens da sessão.
+- `src/simulador/` reúne o supervisório, os instrumentos e o P&ID responsivo.
+- `src/relatorios/` monta o PDF, carregado sob demanda.
+
+As rotas limpas são configuradas para servir o supervisório em `/` e o guia em `/guia`.
+
+## Testes e validação
+
+Os testes Vitest cobrem o motor, comandos, falhas, alarmes, diagnósticos e regras operacionais. A suíte Playwright verifica fluxos do supervisório, temas, acessibilidade automatizada e diferentes larguras de tela, além do orçamento de transferência inicial definido pelo projeto.
+
+Execute as verificações com:
+
+```bash
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
+
+## Instalação e execução local
+
+**Requisitos:** Node.js `^22.12.0`, `^24.0.0` ou `^26.0.0` e npm.
+
+```bash
 npm install
 npm run dev
 ```
 
-Abra **http://localhost:3001**. A porta é definida em [`vite.config.ts`](./vite.config.ts) e é estrita: se estiver ocupada, o Vite informa o conflito em vez de escolher outra porta silenciosamente.
+Abra [http://localhost:3001](http://localhost:3001). O Vite serve a aplicação e o guia técnico localmente.
 
-### Comandos
+Na primeira execução dos testes de ponta a ponta, instale o Chromium do Playwright:
 
-| Comando | Uso |
-| --- | --- |
-| `npm run dev` | inicia o servidor de desenvolvimento |
-| `npm run lint` | executa ESLint e checagem TypeScript |
-| `npm test` | executa os testes Vitest |
-| `npm run test:e2e` | executa a suíte Playwright em desktop e celular |
-| `npm run build` | valida os tipos e gera o site em `dist/` |
-| `npm run preview` | serve localmente a versão de produção |
-
-O Playwright cria um build novo e inicia o preview automaticamente. Na primeira execução, instale o navegador:
-
-```powershell
+```bash
 npx playwright install chromium
 ```
 
-Os testes controlam o relógio da página para avançar a simulação de forma determinística. A suíte cobre 390 px, 768 px, 1024 px, 1366 px e 1920 px, com verificações automatizadas de acessibilidade e orçamento de carregamento inicial.
+Para gerar e visualizar o build de produção local:
 
-## Como o PumpLab funciona
-
-O motor de simulação é TypeScript puro, independente de React e do DOM. Ele calcula o ponto de operação, avança rotor, válvula e temperatura por passos fixos e mantém as regras de falha e proteção separadas da interface. O Zustand conecta o estado operacional às leituras, alarmes, tendências, eventos e ordens.
-
-O diagnóstico é **determinístico e explicável**: cada indicação apresenta sintomas, hipóteses e verificações sugeridas. Não confirma causa-raiz. Por exemplo, vibração elevada pode ser compatível com falha mecânica, mas não distingue sozinha desgaste de rolamento de desalinhamento.
-
-Tendências, alarmes, eventos e ordens ficam somente na sessão atual do navegador. O PDF é gerado localmente quando solicitado; não há envio desses dados a um servidor.
-
-## Identidade visual
-
-O conceito **Industrial Engineering Lab** combina papel técnico claro, grafite, verde-petróleo e terracota com instrumentação e composição editorial. A interface usa Barlow Semi Condensed e DM Mono, servidas localmente. O diagrama preserva uma composição horizontal em telas largas e vertical em celulares.
-
-Detalhes de cores, tipografia, componentes e responsividade estão em [`docs/design-system.md`](./docs/design-system.md).
-
-## Estrutura do projeto
-
-```text
-.
-├── docs/
-│   ├── capturas-falhas/
-│   │   ├── 01-cavitacao-p101.png
-│   │   ├── 02-filtro-obstruido-fl110.png
-│   │   ├── 03-operacao-a-seco-p101.png
-│   │   ├── 04-desgaste-rolamento-p101.png
-│   │   ├── 05-vazamento-circuito-comum.png
-│   │   ├── 06-sobrecarga-p101.png
-│   │   ├── 07-desalinhamento-p101.png
-│   │   ├── 08-combinacao-cavitacao-filtro.png
-│   │   └── 09-combinacao-sobrecarga-desalinhamento.png
-│   ├── capturas-primeira-impressao/
-│   │   ├── antes/
-│   │   │   ├── 1366x768.png
-│   │   │   ├── 1920x1080.png
-│   │   │   └── 390x844.png
-│   │   └── depois/
-│   │       ├── 1366x768.png
-│   │       ├── 1920x1080.png
-│   │       └── 390x844.png
-│   ├── capturas-tema/
-│   │   ├── antes/
-│   │   │   ├── claro/
-│   │   │   │   ├── 1366x768.png
-│   │   │   │   ├── 1920x1080.png
-│   │   │   │   └── 390x844.png
-│   │   │   └── guia-claro/
-│   │   │       ├── 1366x768.png
-│   │   │       ├── 1920x1080.png
-│   │   │       └── 390x844.png
-│   │   └── depois/
-│   │       ├── guia/
-│   │       │   ├── claro/
-│   │       │   └── escuro/
-│   │       └── supervisorio/
-│   │           ├── claro/
-│   │           └── escuro/
-│   ├── design-system.md
-│   └── modelo.md
-├── public/
-│   ├── fontes/
-│   │   ├── barlow-semi-condensed-400-latin.woff2
-│   │   ├── barlow-semi-condensed-600-latin.woff2
-│   │   ├── barlow-semi-condensed-700-latin.woff2
-│   │   ├── dm-mono-400-latin.woff2
-│   │   ├── dm-mono-500-latin.woff2
-│   │   ├── OFL-Barlow-Semi-Condensed.txt
-│   │   ├── OFL-DM-Mono.txt
-│   ├── favicon.ico
-│   ├── logo.svg
-│   ├── og-pumplab.png
-│   ├── robots.txt
-│   └── sitemap.xml
-├── src/
-│   ├── estilos/
-│   │   └── global.css
-│   ├── motor/
-│   │   ├── alarmes.ts
-│   │   ├── aleatorio.ts
-│   │   ├── comandos.ts
-│   │   ├── desafio.ts
-│   │   ├── diagnostico.ts
-│   │   ├── estadoInicial.ts
-│   │   ├── falhas.ts
-│   │   ├── modeloBomba.ts
-│   │   ├── ordensServico.ts
-│   │   ├── simulacao.ts
-│   │   ├── tags.ts
-│   │   ├── tendencias.ts
-│   │   └── valoresReferencia.ts
-│   ├── relatorios/
-│   │   └── gerarRelatorioPdf.ts
-│   ├── simulador/
-│   │   ├── diagrama/
-│   │   │   ├── layoutHorizontal.tsx
-│   │   │   ├── layoutVertical.tsx
-│   │   │   ├── simbolos.tsx
-│   │   │   └── tipos.ts
-│   │   ├── ui/
-│   │   │   ├── Aviso.tsx
-│   │   │   ├── BotaoComando.tsx
-│   │   │   ├── EstadoVazio.tsx
-│   │   │   ├── Leitura.tsx
-│   │   │   ├── Painel.tsx
-│   │   │   ├── Selo.tsx
-│   │   │   └── TextoComTags.tsx
-│   │   ├── AlarmesEventos.tsx
-│   │   ├── CabecalhoOperacional.tsx
-│   │   ├── DiagramaProcesso.tsx
-│   │   ├── Etapa6.tsx
-│   │   ├── Instrumentos.tsx
-│   │   ├── OrientacaoInicial.tsx
-│   │   ├── PainelFalhas.tsx
-│   │   ├── Simulador.tsx
-│   │   ├── cartoes.ts
-│   │   ├── formatacao.ts
-│   │   └── useMidia.ts
-│   ├── store/
-│   │   └── simulacaoStore.ts
-│   ├── tema/
-│   │   ├── AlternadorTema.tsx
-│   │   ├── guia.ts
-│   │   └── tema.ts
-│   ├── tipos/
-│   │   └── industrial.ts
-│   └── main.tsx
-├── tests/
-│   ├── e2e/
-│   │   ├── acessibilidade.e2e.ts
-│   │   ├── apoio.ts
-│   │   ├── celular.e2e.ts
-│   │   ├── desktop.e2e.ts
-│   │   ├── etapa5.e2e.ts
-│   │   ├── etapa6.e2e.ts
-│   │   ├── falhas.e2e.ts
-│   │   ├── operacao.e2e.ts
-│   │   ├── performance.e2e.ts
-│   │   ├── primeira-impressao.e2e.ts
-│   │   ├── tema.e2e.ts
-│   │   └── responsividade.e2e.ts
-│   └── motor/
-│       ├── comandos.test.ts
-│       ├── etapa5.test.ts
-│       ├── etapa6.test.ts
-│       ├── falhas.test.ts
-│       ├── modeloBomba.test.ts
-│       └── simulacao.test.ts
-├── .gitignore
-├── eslint.config.js
-├── guia.html
-├── index.html
-├── package-lock.json
-├── package.json
-├── playwright.config.ts
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-└── vite.config.ts
+```bash
+npm run build
+npm run preview
 ```
 
-`node_modules/`, `dist/` e `test-results/` são diretórios gerados e não fazem parte da árvore-fonte.
+## Documentação e links
 
-### Onde encontrar cada parte
+- [Demonstração online](https://pumplab-roan.vercel.app/)
+- [Guia técnico online](https://pumplab-roan.vercel.app/guia.html)
+- [Repositório no GitHub](https://github.com/alberto2santos/pumplab)
+- [Modelo da simulação e limites técnicos](docs/modelo.md)
+- [Design system](docs/design-system.md)
 
-- [`src/motor/`](./src/motor/): física didática, parâmetros, falhas, alarmes, tendências e regras de diagnóstico.
-- [`src/store/simulacaoStore.ts`](./src/store/simulacaoStore.ts): estado de interface da simulação e registros em memória da sessão.
-- [`src/simulador/`](./src/simulador/): supervisório React, componentes de interface e diagrama P&ID.
-- [`src/relatorios/gerarRelatorioPdf.ts`](./src/relatorios/gerarRelatorioPdf.ts): composição e download local do relatório PDF.
-- [`tests/`](./tests/): testes de domínio com Vitest e fluxos reais com Playwright.
-- [`docs/modelo.md`](./docs/modelo.md): equações, parâmetros provisórios, alarmes, tendências, ordens e limites do modelo.
+## Limitações e finalidade didática
 
-## Andamento
+O PumpLab é um simulador didático executado no navegador — não é um gêmeo digital industrial validado e não se conecta a bombas, sensores ou sistemas de controle físicos. As equações, valores e respostas são simplificações para apoiar o aprendizado; não devem ser usados para projeto, dimensionamento, manutenção real ou operação de equipamentos.
 
-- [x] Etapa 1 — estrutura do supervisório, layout e diagrama SVG.
-- [x] Etapa 2 — equipamentos interativos, comandos e intertravamentos.
-- [x] Etapa 3 — motor de simulação e modelos hidráulico, elétrico e térmico.
-- [x] Etapa 4 — sete falhas, proteção térmica e transferência automática condicionada.
-- [x] Etapa 5 — tendências, alarmes, histórico, eventos e diagnóstico explicável.
-- [x] Etapa 6 — ordens de serviço, relatórios PDF e Desafio do Técnico.
-- [x] Etapa 7 — auditorias, ajustes finais e validação local concluídos.
+Os dados operacionais da simulação permanecem na sessão do navegador, e o PDF é produzido no cliente. As integrações Vercel Web Analytics e Speed Insights são destinadas a métricas de navegação e desempenho quando habilitadas na hospedagem; não representam o envio dos dados operacionais do simulador.
 
-Na validação do tema: `npm run lint`, `npm run build`, `npm test` e `npm run test:e2e` passaram; Vitest: **109 testes em 6 arquivos**; Playwright: **104 execuções em 11 specs**, incluindo 390 px, 768 px, 1024 px, 1366 px e 1920 px. O axe-core não detectou violações WCAG 2.1 A/AA no supervisório e no guia, nos dois temas e nas cinco larguras; isso não equivale a certificação nem a auditoria WCAG completa. A última auditoria de dependências registrada na Fase 1 encontrou 0 vulnerabilidades; não foi repetida nesta fase.
+## Autor e contato
 
-Teste manual com leitor de tela: não realizado até o momento.
-
-Orçamento de transferência inicial: **256 KiB**. Na medição do preview de produção local após a implementação dos temas, o carregamento inicial transferiu **202,02 KiB** (206.872 bytes), sem erros de assets e sem carregar o código do PDF. A geração do PDF é carregada sob demanda.
-
-## Aviso de uso
-
-O PumpLab é uma ferramenta educacional. Os resultados servem para explorar relações e discutir decisões em um cenário controlado; não substituem dados de fabricante, avaliação de engenharia, treinamento formal nem procedimentos de segurança de uma instalação.
-
-O domínio canônico definido para o projeto é `https://pumplab.vercel.app/`; o supervisório usa a raiz e o guia técnico usa a URL pública `https://pumplab.vercel.app/guia`, reescrita para o arquivo físico `guia.html`. As referências estão em [`index.html`](./index.html), [`guia.html`](./guia.html), [`public/robots.txt`](./public/robots.txt) e [`public/sitemap.xml`](./public/sitemap.xml). Confirme o destino do domínio e a implantação atual antes de divulgar a publicação.
+**Alberto Luiz** · [GitHub](https://github.com/alberto2santos) · [alberto.dos.santos93@gmail.com](mailto:alberto.dos.santos93@gmail.com)
