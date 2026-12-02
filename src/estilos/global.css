@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+/* Barlow Semi Condensed e DM Mono são servidas localmente sob licenças OFL. */
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("/fontes/barlow-semi-condensed-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("/fontes/barlow-semi-condensed-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("/fontes/barlow-semi-condensed-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("/fontes/dm-mono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("/fontes/dm-mono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+
+  --fundo: #e9e6dc;
+  --superficie: #f7f5ee;
+  --superficie-2: #efede4;
+  --superficie-3: #e2ded3;
+  --borda: #d1d1c7;
+  --borda-forte: #a7aca4;
+
+  --texto: #202b29;
+  --texto-2: #59635e;
+  --texto-3: #59635e;
+  --texto-acao: #202b29;
+
+  --acento: #9b4e2d;
+  --interacao: #d87942;
+  --foco: #9b4e2d;
+  --processo: #176b61;
+  --agua: #c8ddd3;
+  --linha: #76817b;
+  --equipamento-ativo: #176b61;
+  --equipamento-inativo: #f7f5ee;
+
+  --alerta: #9b4e2d;
+  --falha: #b64437;
+  --falha-texto: #a13e33;
+}
+
+:root[data-theme='escuro'] {
+  color-scheme: dark;
+
+  --fundo: #171f1d;
+  --superficie: #202b29;
+  --superficie-2: #293733;
+  --superficie-3: #35433e;
+  --borda: #3c4b45;
+  --borda-forte: #697972;
+
+  --texto: #e9e6dc;
+  --texto-2: #bec8c1;
+  --texto-3: #aab7af;
+  --texto-acao: #202b29;
+
+  --acento: #e6956d;
+  --interacao: #d87942;
+  --foco: #f0a27d;
+  --processo: #52bda3;
+  --agua: #34594f;
+  --linha: #9ca8a2;
+  --equipamento-ativo: #287c6e;
+  --equipamento-inativo: #202b29;
+
+  --alerta: #f1b45c;
+  --falha: #e4665d;
+  --falha-texto: #f08074;
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-superficie-3: var(--superficie-3);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+  --color-texto: var(--texto);
+  --color-texto-2: var(--texto-2);
+  --color-texto-3: var(--texto-3);
+  --color-acento: var(--acento);
+  --color-interacao: var(--interacao);
+  --color-processo: var(--processo);
+  --color-agua: var(--agua);
+  --color-linha: var(--linha);
+  --color-equipamento-ativo: var(--equipamento-ativo);
+  --color-equipamento-inativo: var(--equipamento-inativo);
+  --color-alerta: var(--alerta);
+  --color-falha: var(--falha);
+  --color-falha-texto: var(--falha-texto);
+  --color-texto-acao: var(--texto-acao);
+}
+
+/* Proporção ampla da bancada em telas grandes. */
+@custom-variant amplo (@media (min-width: 1600px) and (min-height: 950px));
+
+@theme {
+  --font-sans: "Barlow Semi Condensed", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "DM Mono", "Cascadia Mono", "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  html {
+    @apply bg-fundo;
+  }
+
+  body {
+    @apply bg-fundo font-sans text-texto antialiased;
+  }
+
+  a {
+    @apply text-acento underline decoration-acento/40 underline-offset-2 hover:decoration-acento;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  [data-theme-toggle] [data-theme-icon] {
+    display: none;
+  }
+
+  :root[data-theme='claro'] [data-theme-toggle] [data-theme-icon='escuro'],
+  :root[data-theme='escuro'] [data-theme-toggle] [data-theme-icon='claro'] {
+    display: block;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--interacao) 30%, transparent);
+  }
+}
+
+@layer components {
+  /* Hierarquia editorial: rótulos técnicos, texto aberto e valores instrumentais em destaque. */
+  .rotulo {
+    @apply text-xs leading-4 font-semibold tracking-[0.12em] text-texto-2 uppercase;
+  }
+
+  .tag {
+    @apply font-mono text-xs leading-4 whitespace-nowrap text-texto-2;
+  }
+
+  .unidade {
+    @apply text-xs font-normal text-texto-2;
+  }
+
+  .prancha-processo {
+    @apply border-y border-borda;
+  }
+
+  /* controle deslizante com trilho preenchido até o valor; o preenchimento vem da variável --preenchimento */
+  .controle-faixa {
+    @apply h-6 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  .controle-faixa::-webkit-slider-runnable-track {
+    height: 3px;
+    background: linear-gradient(to right, var(--interacao) var(--preenchimento), var(--borda-forte) var(--preenchimento));
+  }
+  .controle-faixa::-moz-range-track {
+    height: 3px;
+    background: linear-gradient(to right, var(--interacao) var(--preenchimento), var(--borda-forte) var(--preenchimento));
+  }
+  .controle-faixa::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5.5px;
+    background: var(--interacao);
+    border: 2px solid var(--superficie);
+    outline: 1px solid var(--acento);
+  }
+  .controle-faixa::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    background: var(--interacao);
+    border: 2px solid var(--superficie);
+    outline: 1px solid var(--acento);
+  }
+
+  .conteudo {
+    @apply max-w-[68ch] space-y-4 text-[15px] leading-relaxed text-texto-2;
+  }
+  .conteudo h3 {
+    @apply pt-3 text-base font-semibold text-texto;
+  }
+  .conteudo strong,
+  .conteudo dt {
+    @apply font-semibold text-texto;
+  }
+  .conteudo ul {
+    @apply list-disc space-y-1.5 pl-5 marker:text-texto-3;
+  }
+  .conteudo dd {
+    @apply mb-3;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

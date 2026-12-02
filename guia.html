@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guia do PumpLab | EB-01, operação, falhas e diagnóstico</title>
+    <meta
+      name="description"
+      content="Guia técnico do PumpLab para a EB-01: entenda a estação simulada, seus equipamentos, falhas, diagnóstico e limitações didáticas."
+    />
+    <link rel="canonical" href="https://pumplab.vercel.app/guia" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e9e6dc" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="PumpLab" />
+    <meta property="og:title" content="Guia do PumpLab | EB-01, operação, falhas e diagnóstico" />
+    <meta
+      property="og:description"
+      content="Conheça a EB-01 simulada, seus equipamentos, falhas, diagnóstico explicável e limites didáticos do PumpLab."
+    />
+    <meta property="og:url" content="https://pumplab.vercel.app/guia" />
+    <meta property="og:image" content="https://pumplab.vercel.app/og-pumplab.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ilustração técnica da EB-01 com duas bombas em paralelo; um alarme terracota destaca uma falha na P-101." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Guia do PumpLab | EB-01, operação, falhas e diagnóstico" />
+    <meta
+      name="twitter:description"
+      content="Guia técnico do PumpLab para a EB-01: entenda a estação simulada, seus equipamentos, falhas, diagnóstico e limitações didáticas."
+    />
+    <meta name="twitter:image" content="https://pumplab.vercel.app/og-pumplab.png" />
+    <meta name="twitter:image:alt" content="Ilustração técnica da EB-01 com duas bombas em paralelo; um alarme terracota destaca uma falha na P-101." />
+    <link rel="preload" href="/fontes/barlow-semi-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fontes/barlow-semi-condensed-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fontes/barlow-semi-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fontes/dm-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      (() => {
+        const chave = 'pumplab:tema';
+        let tema;
+        try {
+          const salvo = localStorage.getItem(chave);
+          if (salvo === 'claro' || salvo === 'escuro') tema = salvo;
+        } catch (erro) {
+          console.warn('Não foi possível ler a preferência de tema salva.', erro);
+        }
+        if (!tema) tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+        document.documentElement.dataset.theme = tema;
+        const cor = tema === 'escuro' ? '#171f1d' : '#e9e6dc';
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cor);
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/estilos/global.css" />
+  </head>
+  <body>
+    <a
+      href="#conteudo"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded focus:bg-superficie focus:px-3 focus:py-2"
+    >
+      Pular para o conteúdo do guia
+    </a>
+
+    <header class="border-b-2 border-borda-forte bg-superficie">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <a href="/" class="flex items-center gap-3 text-texto no-underline">
+          <span class="text-xl font-bold tracking-tight">PumpLab</span>
+          <span aria-hidden="true" class="h-7 w-px bg-borda-forte"></span>
+          <span class="font-mono text-[10px] tracking-[0.12em] text-texto-2 uppercase">Guia técnico · EB-01</span>
+        </a>
+        <div class="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Ativar tema escuro"
+            aria-pressed="false"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-borda-forte text-texto-2 hover:border-acento hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
+          >
+            <svg data-theme-icon="escuro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+            </svg>
+            <svg data-theme-icon="claro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+          </button>
+          <span data-theme-status role="status" class="sr-only"></span>
+          <a href="/" class="shrink-0 text-xs font-semibold text-acento sm:text-sm">← Voltar ao supervisório</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo" class="mx-auto max-w-7xl px-4 sm:px-6">
+      <header class="grid gap-6 border-b border-borda py-10 md:grid-cols-[minmax(0,1fr)_minmax(220px,0.42fr)] md:items-end lg:py-14">
+        <div>
+          <p class="rotulo">EB-01 · MATERIAL DE APOIO / 01</p>
+          <h1 class="mt-3 text-4xl leading-none font-bold tracking-tight text-texto sm:text-5xl">Guia do PumpLab</h1>
+          <p class="mt-4 max-w-[68ch] text-base leading-relaxed text-texto-2">
+            Entenda a estação didática, seus instrumentos, falhas e diagnósticos. Consulte os limites do modelo antes de explorar a simulação.
+          </p>
+        </div>
+        <p class="border-l-2 border-acento pl-4 font-mono text-[11px] leading-5 text-texto-2">
+          SIMULAÇÃO DIDÁTICA<br />
+          Valores ilustrativos · não usar para operação industrial real
+        </p>
+      </header>
+
+      <div class="grid items-start gap-8 py-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16 lg:py-12">
+        <nav aria-label="Índice do guia" class="h-fit lg:sticky lg:top-6">
+          <p class="rotulo">ÍNDICE / 06 SEÇÕES</p>
+          <ol class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3 lg:grid-cols-1">
+            <li><a href="#estacao" class="block border-l-2 border-borda px-3 py-2 text-sm no-underline hover:border-acento">01 · A estação</a></li>
+            <li><a href="#equipamentos" class="block border-l-2 border-borda px-3 py-2 text-sm no-underline hover:border-acento">02 · Equipamentos</a></li>
+            <li><a href="#cavitacao-falhas" class="block border-l-2 border-borda px-3 py-2 text-sm no-underline hover:border-acento">03 · Cavitação e falhas</a></li>
+            <li><a href="#diagnostico" class="block border-l-2 border-borda px-3 py-2 text-sm no-underline hover:border-acento">04 · Diagnóstico</a></li>
+            <li><a href="#limites-seguranca" class="block border-l-2 border-borda px-3 py-2 text-sm no-underline hover:border-acento">05 · Limites e segurança</a></li>
+            <li><a href="#perguntas-frequentes" class="block border-l-2 border-borda px-3 py-2 text-sm no-underline hover:border-acento">06 · Perguntas frequentes</a></li>
+          </ol>
+        </nav>
+
+        <article class="min-w-0">
+          <section id="estacao" aria-labelledby="titulo-estacao" class="scroll-mt-8 border-b border-borda py-8 first:pt-0">
+            <header>
+              <p class="rotulo">01 / PROCESSO</p>
+              <h2 id="titulo-estacao" class="mt-2 text-2xl font-semibold tracking-tight text-texto sm:text-3xl">Como a estação funciona</h2>
+            </header>
+            <div class="conteudo mt-5">
+              <p>
+                O PumpLab simula a EB-01, uma estação fictícia montada como circuito fechado de recirculação: a água sai do
+                reservatório TK-100, passa pelo filtro FL-110, é bombeada e volta ao mesmo reservatório. É uma configuração
+                didática, escolhida para a simulação. Em operação normal o nível fica estável; se ele cai, alguma água está
+                saindo do circuito.
+              </p>
+              <p>
+                Duas bombas centrífugas trabalham em paralelo, no arranjo principal e reserva. A P-101 é a bomba normalmente em
+                operação e a P-102 fica parada, pronta para assumir. Cada uma tem válvula de retenção na descarga, que impede a
+                água da bomba em operação de voltar pela bomba parada. A descarga comum passa pela válvula de controle FCV-120 e
+                pelo medidor de vazão FT-120 antes de retornar ao reservatório.
+              </p>
+
+              <h3>Modos de operação</h3>
+              <p>
+                No modo manual, o operador parte e para cada bomba individualmente. No modo automático, se a P-101 desarmar
+                por falha, a P-102 só entra depois que a rotação da principal chega a zero e as condições de segurança permitem.
+                A reserva precisa estar sem falhas; problemas no circuito hidráulico compartilhado ou nível insuficiente
+                impedem a transferência. A recuperação da P-101 não provoca retorno automático.
+              </p>
+              <p>
+                Nesta versão, só uma bomba gira por vez. Se o operador tentar partir a segunda com a primeira rodando, ou
+                ainda desacelerando depois do comando de parada, o intertravamento recusa o comando e explica o motivo. A
+                troca só é liberada quando o rotor da primeira para por completo, e a bomba que está rodando nunca é
+                desligada sozinha.
+              </p>
+
+              <h3>Válvula fechada com a bomba rodando</h3>
+              <p>
+                Fechar a FCV-120 com a bomba rodando leva à vazão nula, e isso não é operação normal. Toda a energia da bomba
+                vai para o líquido preso na carcaça: ele aquece, pode vaporizar e danificar selos, rolamentos e o rotor. O
+                supervisório destaca essa condição como não recomendada. A pressão de descarga sobe ao máximo da bomba, a
+                corrente cai e a vibração aumenta; o aquecimento do líquido em si ainda não é simulado.
+              </p>
+            </div>
+          </section>
+
+          <section id="equipamentos" aria-labelledby="titulo-equipamentos" class="scroll-mt-8 border-b border-borda py-8">
+            <header>
+              <p class="rotulo">02 / IDENTIFICAÇÃO</p>
+              <h2 id="titulo-equipamentos" class="mt-2 text-2xl font-semibold tracking-tight text-texto sm:text-3xl">Equipamentos e instrumentação</h2>
+            </header>
+            <div class="conteudo mt-5">
+              <dl>
+                <dt>TK-100: reservatório</dt>
+                <dd>Armazena a água que alimenta a sucção das bombas.</dd>
+                <dt>FL-110: filtro de sucção</dt>
+                <dd>Retém sólidos antes das bombas. Quando obstrui, restringe a entrada e derruba a pressão de sucção.</dd>
+                <dt>P-101 e P-102: bombas centrífugas</dt>
+                <dd>Transferem energia ao líquido e geram a pressão de descarga. A P-101 é a principal e a P-102, a reserva.</dd>
+                <dt>M-101 e M-102: motores elétricos</dt>
+                <dd>Acionam as bombas. Corrente e temperatura do motor denunciam esforço anormal.</dd>
+                <dt>FCV-120: válvula de controle da descarga</dt>
+                <dd>Sua abertura define quanto o circuito restringe a vazão.</dd>
+              </dl>
+
+              <h3>Como ler os tags dos instrumentos</h3>
+              <p>
+                A identificação segue a convenção usual de letras da instrumentação industrial, inspirada na ISA-5.1: a primeira
+                letra indica a variável medida e o T final indica um transmissor. LT mede nível, PT pressão, FT vazão, IT
+                corrente elétrica, TT temperatura e VT vibração. Os instrumentos de cada conjunto repetem o número da bomba:
+                IT-101 é a corrente do motor M-101, que aciona a P-101. Na linha comum, a série 100 é do reservatório, a 110 da
+                sucção e a 120 da descarga.
+              </p>
+            </div>
+          </section>
+
+          <section id="cavitacao-falhas" aria-labelledby="titulo-cavitacao-falhas" class="scroll-mt-8 border-b border-borda py-8">
+            <header>
+              <p class="rotulo">03 / SINTOMAS</p>
+              <h2 id="titulo-cavitacao-falhas" class="mt-2 text-2xl font-semibold tracking-tight text-texto sm:text-3xl">O que é cavitação e como as falhas se manifestam</h2>
+            </header>
+            <div class="conteudo mt-5">
+              <p>
+                Cavitação é a formação de bolhas de vapor dentro da bomba quando a pressão na entrada do rotor cai abaixo da
+                pressão de vapor do líquido. Logo adiante a pressão volta a subir e essas bolhas colapsam contra as palhetas. O
+                resultado é um ruído característico, parecido com cascalho passando pela bomba, além de vibração, perda de
+                desempenho e, com o tempo, erosão do rotor.
+              </p>
+              <p>
+                Na prática, ela aparece quando o NPSH disponível na instalação fica menor que o NPSH requerido pela bomba. Em
+                outras palavras, a sucção não entrega pressão suficiente para o líquido continuar líquido.
+              </p>
+
+              <h3>Causas comuns</h3>
+              <ul>
+                <li>Nível baixo no reservatório ou altura de sucção excessiva.</li>
+                <li>Filtro de sucção obstruído ou válvula de sucção parcialmente fechada.</li>
+                <li>Líquido mais quente que o previsto, o que aumenta a pressão de vapor.</li>
+                <li>Vazão acima do ponto de projeto, com a bomba operando muito à direita da curva.</li>
+              </ul>
+
+              <h3>Como a cavitação aparece no simulador</h3>
+              <p>
+                A pressão de sucção cai primeiro. Em seguida a vazão e a pressão de descarga caem e ficam instáveis, enquanto a
+                vibração sobe. Um filtro obstruído também derruba a sucção e a vazão, por isso o diagnóstico não se apoia num
+                sintoma isolado: é a vibração subindo junto que aponta para cavitação.
+              </p>
+              <p>
+                As sete falhas disponíveis, os efeitos graduais e as condições de desarme térmico estão descritos em
+                <a href="#faq-falhas">“Quais falhas posso simular?”</a>.
+              </p>
+            </div>
+          </section>
+
+          <section id="diagnostico" aria-labelledby="titulo-diagnostico" class="scroll-mt-8 border-b border-borda py-8">
+            <header>
+              <p class="rotulo">04 / EXPLICABILIDADE</p>
+              <h2 id="titulo-diagnostico" class="mt-2 text-2xl font-semibold tracking-tight text-texto sm:text-3xl">Como funciona o diagnóstico</h2>
+            </header>
+            <div class="conteudo mt-5">
+              <p>
+                O diagnóstico usa regras técnicas escritas de forma explícita, sem inteligência artificial. Cada regra compara
+                as leituras com os limites de operação e só aponta uma anomalia quando o conjunto de sintomas combina. Pressão
+                de sucção abaixo do limite, vazão em queda e vibração acima do normal, por exemplo, levam à suspeita de
+                cavitação.
+              </p>
+              <p>
+                Como a regra é explícita, dá para conferir de onde veio cada conclusão e discordar dela. O sistema não exibe
+                uma porcentagem de certeza que não tem.
+              </p>
+              <p>
+                O painel reúne tendências dos instrumentos, alarmes ativos e normalizados, diagnóstico com sintomas e
+                verificações sugeridas e uma linha de eventos. O reconhecimento de um alarme não elimina sua causa. Os
+                limites usados são didáticos e provisórios, documentados no modelo; não são ajustes para uma instalação real.
+              </p>
+              <p>
+                O operador também pode abrir ordens de serviço a partir de alarmes ou diagnósticos e acompanhar seu andamento.
+                O relatório PDF é montado localmente com o estado e o histórico da sessão. O Desafio do Técnico oferece casos
+                guiados com dicas sem alterar a estação em operação.
+              </p>
+
+              <h3>O que cada ocorrência mostra</h3>
+              <ul>
+                <li>Equipamento envolvido.</li>
+                <li>Anomalia identificada.</li>
+                <li>Sintomas simulados que dispararam a regra.</li>
+                <li>Possíveis causas.</li>
+                <li>Verificação recomendada.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="limites-seguranca" aria-labelledby="titulo-limites-seguranca" class="scroll-mt-8 border-b border-borda py-8">
+            <header>
+              <p class="rotulo">05 / USO RESPONSÁVEL</p>
+              <h2 id="titulo-limites-seguranca" class="mt-2 text-2xl font-semibold tracking-tight text-texto sm:text-3xl">Limitações do simulador e segurança</h2>
+            </header>
+            <div class="conteudo mt-5">
+              <ul>
+                <li>
+                  Os valores são ilustrativos. Lembram uma bomba centrífuga de médio porte, mas não vêm de nenhuma instalação ou
+                  fabricante específico, e alguns ainda são provisórios.
+                </li>
+                <li>
+                  O circuito fechado e o arranjo com duas bombas são uma configuração didática, não o projeto de uma estação
+                  real.
+                </li>
+                <li>
+                  O modelo é simplificado: curvas quadráticas ilustrativas para a bomba e o circuito, inércia no rotor, no
+                  atuador da válvula e na temperatura do motor, e um ruído leve nos instrumentos. Não usa a curva de uma bomba
+                  comercial nem simula transientes hidráulicos, como o golpe de aríete.
+                </li>
+                <li>
+                  A corrente de partida é um comportamento simulado, e o aquecimento dos motores é acelerado para aparecer
+                  durante a visita: um motor real leva dezenas de minutos para estabilizar a temperatura.
+                </li>
+                <li>As falhas seguem padrões típicos de sintomas. Na vida real, falhas se combinam e uma pode mascarar a outra.</li>
+                <li>Não serve para dimensionar bomba, motor ou tubulação, nem para definir ajustes de proteção.</li>
+                <li>O PumpLab não é um gêmeo digital validado. É material de estudo.</li>
+              </ul>
+              <p>
+                Toda verificação sugerida pressupõe o procedimento de segurança da instalação: bloqueio e etiquetagem de
+                energias (LOTO), permissão de trabalho e EPI adequado. Numa planta real, quem decide é a equipe de manutenção,
+                não o simulador.
+              </p>
+              <p>
+                O PumpLab é uma ferramenta educacional. Os resultados servem para explorar relações e discutir decisões em um
+                cenário controlado; não substituem dados de fabricante, avaliação de engenharia, treinamento formal nem
+                procedimentos de segurança de uma instalação.
+              </p>
+            </div>
+          </section>
+
+          <section id="perguntas-frequentes" aria-labelledby="titulo-perguntas-frequentes" class="scroll-mt-8 py-8">
+            <header>
+              <p class="rotulo">06 / CONSULTA RÁPIDA</p>
+              <h2 id="titulo-perguntas-frequentes" class="mt-2 text-2xl font-semibold tracking-tight text-texto sm:text-3xl">Perguntas frequentes</h2>
+            </header>
+            <div class="conteudo mt-5">
+              <h3>Preciso criar conta ou instalar alguma coisa?</h3>
+              <p>Não. O supervisório abre direto no navegador, sem login, e nada do que você faz é enviado para um servidor.</p>
+
+              <h3>Os números são de uma bomba real?</h3>
+              <p>
+                Não. São valores ilustrativos escolhidos para mostrar o comportamento de uma estação, como 4,8 bar na descarga e
+                85 m³/h de vazão em operação normal. Não use esses números como referência de projeto.
+              </p>
+
+              <h3>Por que duas bombas?</h3>
+              <p>
+                Para representar um conjunto principal e outro de reserva. No modo automático, a P-102 só assume depois de um
+                desarme da P-101 e quando o rotor para, a reserva está disponível e o circuito compartilhado está seguro. No
+                modo manual não há transferência automática; recuperar a P-101 também não provoca retorno automático.
+              </p>
+
+              <h3 id="faq-falhas">Quais falhas posso simular?</h3>
+              <p>
+                Cavitação, filtro de sucção obstruído, operação a seco, desgaste de rolamento, vazamento, sobrecarga do motor e
+                desalinhamento. Podem ser combinadas; os efeitos crescem gradualmente. O desarme térmico exige remover a causa,
+                aguardar a parada e o resfriamento do motor e então fazer o reset manual.
+              </p>
+              <p>
+                O Laboratório de Falhas identifica o equipamento afetado, diferencia falhas locais das compartilhadas e
+                descreve sintomas, efeitos, ativação e remoção. A operação a seco recebe alerta de risco crítico; não desarmar
+                imediatamente por essa falha isolada é uma simplificação didática, não uma recomendação operacional.
+              </p>
+
+              <h3>Os históricos ficam salvos?</h3>
+              <p>
+                Não. Tendências, alarmes, eventos e ordens de serviço ficam apenas na sessão atual do navegador. Não são
+                enviados a um servidor e desaparecem ao recarregar ou fechar a página. O PDF que você baixa é salvo somente
+                no dispositivo por ação sua.
+              </p>
+
+              <h3>O que entra no relatório PDF?</h3>
+              <p>
+                Estado e leituras atuais, alarmes, resumo das tendências, diagnósticos, ordens de serviço e eventos recentes.
+                O arquivo é gerado localmente; os dados não saem do navegador.
+              </p>
+
+              <h3>Por que o diagnóstico não usa inteligência artificial?</h3>
+              <p>
+                Porque, em manutenção, a justificativa importa tanto quanto a conclusão. Uma regra explícita mostra quais
+                sintomas levaram àquela suspeita. Um modelo que só devolve uma resposta não deixa conferir o raciocínio.
+              </p>
+
+              <h3>Posso usar em aula ou treinamento?</h3>
+              <p>
+                Pode, como material de apoio para discutir sintomas e causas de falhas. Ele não substitui treinamento formal,
+                normas regulamentadoras nem os procedimentos de segurança da sua empresa.
+              </p>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="border-t border-borda bg-superficie">
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-texto-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div class="max-w-[68ch] space-y-2">
+          <p>
+            Projeto de portfólio. Simulador didático com valores ilustrativos: não é um gêmeo digital validado e não substitui
+            cálculo de engenharia, dados do fabricante ou procedimentos da instalação.
+          </p>
+          <p>A simulação roda inteiramente no seu navegador. Nenhum dado é enviado.</p>
+        </div>
+        <a href="/" class="shrink-0 font-semibold">← Voltar ao supervisório</a>
+      </div>
+    </footer>
+    <script type="module" src="/src/tema/guia.ts"></script>
+  </body>
+</html>
